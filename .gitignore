@@ -1,0 +1,44 @@
+# External third-party PRST binaries & archives (never commit)
+prst-14.0-win64/
+prst-*/
+downloads/
+*.7z
+
+# Compiled binaries, native libraries & build artifacts
+*.dll
+*.exe
+*.so
+*.dylib
+*.pyd
+*.obj
+*.o
+*.lib
+*.exp
+*.pdb
+release_stage/
+release_assets/
+build/
+dist/
+
+# Runtime campaign outputs & local machine profiles
+/release-reference/
+batches/
+logs/
+exports/
+prst_work/
+config/hardware_profile.json
+config/campaign_params.csv
+config/*.guard
+*.json.tmp
+
+# Downloaded offline JS/CSS vendor bundle (re-fetched cleanly by scripts/fetch_web_assets.py)
+assets/vendor/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

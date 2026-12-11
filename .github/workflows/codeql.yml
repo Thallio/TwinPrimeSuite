@@ -1,0 +1,41 @@
+name: CodeQL Security Analysis
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ python, c-cpp ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Build C64 kernel for C/C++ analysis
+        if: matrix.language == 'c-cpp'
+        run: |
+          gcc -O2 -std=c11 -Wall -Wextra -shared -fPIC \
+            midpoint_sieve_core.c -lm -pthread -o libmidpoint_sieve_core.so
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4

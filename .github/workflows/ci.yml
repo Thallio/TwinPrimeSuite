@@ -1,0 +1,49 @@
+name: CI — Build & Strict Debug Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  test-c-and-python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Strict C11 compile check (Linux GCC + ASan/UBSan)
+        if: runner.os == 'Linux'
+        run: |
+          gcc -O2 -g -std=c11 -Wall -Wextra -Werror -Wpedantic -Wconversion -Wshadow \
+            -fsanitize=address,undefined -shared -fPIC \
+            midpoint_sieve_core.c -lm -pthread -o libmidpoint_sieve_core_asan.so
+          rm -f libmidpoint_sieve_core_asan.so
+
+      - name: Configure MSVC x64 toolchain (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build midpoint_sieve_core.dll (Windows MSVC)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: cl /nologo /O2 /W4 /LD midpoint_sieve_core.c /Fe:midpoint_sieve_core.dll
+
+      - name: Run strict automated debug suite (--skip-prst)
+        run: python run_strict_debug_test.py --skip-prst
