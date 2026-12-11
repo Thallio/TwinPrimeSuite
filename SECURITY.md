@@ -8,7 +8,7 @@ TwinPrimeSuite is designed as a **local-only computational toolkit**:
 * **Zero runtime external CDN calls in Releases:** Release ZIP packages bundle KaTeX (including `.woff2` fonts) and Plotly.js locally under `assets/vendor/` and enforce `Content-Security-Policy: default-src 'self'`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`.
 * **Input sanitization & XSS/traversal protection:** All dynamic UI text is HTML-escaped (`escHtml`), numeric API inputs are finite-checked and clamped, JSON outputs disallow `NaN`/`Infinity`, and `/static/vendor/` enforces strict `Path.is_relative_to()` traversal blocking.
 * **No bundled third-party executables:** `PRST.exe` is never embedded or redistributed. The optional `scripts/fetch_prst.py` helper requires explicit user consent and strictly verifies the official GitHub Release SHA-256 digest before extraction.
-* **Transparent CI/CD & automated scanning:** Prebuilt Windows DLLs and portable Release ZIPs are built directly from public source on GitHub Actions runners with `SHA256SUMS.txt` and GitHub build provenance attestations (`actions/attest`). CodeQL (`v4`) scans both Python and C/C++ on every push and pull request.
+* **Transparent CI/CD & automated scanning:** Prebuilt Windows DLLs and portable Release ZIPs are built directly from public source on GitHub Actions runners with `SHA256SUMS.txt`. The workflows generate build attestations and run CodeQL scans for Python and C/C++ when the repository is public.
 
 ## 2. Reporting a Vulnerability
 
